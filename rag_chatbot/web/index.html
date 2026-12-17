@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyGov RAG</title>
+  <meta name="description" content="Government and educational document assistant. Ask questions and get simple answers from your documents.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233a0f34'/%3E%3Cpath d='M8 22V10h10M8 16h8M8 22h10' stroke='%23eaaa00' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Knowledge base">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">E</span>
+        <div>
+          <h1>EasyGov RAG</h1>
+          <p>Government &amp; education document assistant</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2>Knowledge base</h2>
+        <p class="muted" id="kb-summary">Loading…</p>
+        <ul class="file-list" id="file-list"></ul>
+
+        <label class="dropzone" id="dropzone" tabindex="0">
+          <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.docx,.csv" hidden>
+          <strong>Add documents</strong>
+          <span>Drop files here or click to browse</span>
+          <small>PDF, Word, TXT, MD, CSV</small>
+        </label>
+        <div class="status" id="upload-status" role="status" aria-live="polite"></div>
+
+        <button class="btn btn-ghost" id="reindex-btn" type="button">Re-index documents</button>
+      </section>
+
+      <section class="panel">
+        <h2>Question templates</h2>
+        <button class="chip-btn" type="button" data-q="What documents are needed to apply?">Required documents</button>
+        <button class="chip-btn" type="button" data-q="What is the last date and the fee?">Deadline &amp; fee</button>
+        <button class="chip-btn" type="button" data-q="Who is eligible? Explain simply.">Eligibility</button>
+        <button class="chip-btn" type="button" data-q="Explain the application process step by step.">How to apply</button>
+      </section>
+
+      <p class="foot muted">Answers come only from your documents. Always confirm important dates and fees on the official website.</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-title">
+          <strong>Ask your documents</strong>
+          <span class="pill" id="health-pill">Connecting…</span>
+        </div>
+        <button class="btn btn-ghost small" id="clear-btn" type="button">New chat</button>
+      </header>
+
+      <div class="banner" id="key-banner" hidden>
+        Add your <code>ANTHROPIC_API_KEY</code> to the <code>.env</code> file and restart the server to enable answers.
+      </div>
+
+      <section class="messages" id="messages" aria-live="polite" aria-label="Conversation">
+        <div class="welcome" id="welcome">
+          <h2>Simple answers from official documents</h2>
+          <p>Ask about forms, schemes, exams, fees, deadlines or eligibility. Every answer shows the sources it came from.</p>
+          <div class="starter-grid" id="starter-grid" aria-label="Question templates"></div>
+        </div>
+      </section>
+
+      <div class="filterbar">
+        <label for="type-filter">Search in</label>
+        <select id="type-filter" aria-label="Limit search to a document type">
+          <option value="">All documents</option>
+        </select>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <textarea id="input" rows="1" maxlength="2000" placeholder="Type your question…" aria-label="Your question"></textarea>
+        <button class="btn btn-primary" id="send-btn" type="submit">Send</button>
+      </form>
+    </main>
+  </div>
+  <dialog id="facts-dialog" class="facts-dialog" aria-labelledby="facts-title">
+    <form method="dialog">
+      <header>
+        <div>
+          <h3 id="facts-title">Key facts</h3>
+          <span class="badge" id="facts-type"></span>
+        </div>
+        <button class="x-btn" aria-label="Close">&times;</button>
+      </header>
+      <div id="facts-body"></div>
+      <p class="facts-note">Detected automatically from the document. Always confirm important details in the original document or on the official website.</p>
+    </form>
+  </dialog>
+  <template id="starter-card-template">
+    <button class="starter-card" type="button">
+      <span class="starter-icon" aria-hidden="true"></span>
+      <span class="starter-copy">
+        <strong></strong>
+        <small></small>
+      </span>
+      <span class="starter-arrow" aria-hidden="true">→</span>
+    </button>
+  </template>
+  <div class="scrim" id="scrim" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
