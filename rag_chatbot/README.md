@@ -1,4 +1,4 @@
-# Advanced RAG Chatbot
+# Easygov RAG Chatbot
 
 Chat with your own documents using Claude. Features:
 
